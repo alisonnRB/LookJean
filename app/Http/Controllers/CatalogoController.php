@@ -10,7 +10,14 @@ use Illuminate\Support\Facades\Storage;
 
 class CatalogoController extends Controller
 {
-    //
+    public function read(){
+        $catalogo = Catalogo::select('imagem')->get();
+
+        return response()->json([
+            'data' => $catalogo,
+        ]);
+    }
+
     public function update(Request $request)
     {
 

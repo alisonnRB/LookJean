@@ -27,5 +27,6 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::prefix('catalogo')->group(function () {
-    Route::post('update', [CatalogoController::class, 'update']);
+    Route::post('',[CatalogoController::class, 'update'])->middleware('authed');;
+    Route::get('',[CatalogoController::class, 'read']);
 });
