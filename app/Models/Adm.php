@@ -14,8 +14,4 @@ class Adm extends Model
         'cpf',
         'senha',
     ];
-
-    protected $hidden = [
-        'senha',
-    ];
 }

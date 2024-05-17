@@ -38,7 +38,12 @@ return [
     'guards' => [
         'web' => [
             'driver' => 'session',
-            'provider' => 'users',
+            'provider' => 'adms',
+        ],
+    
+        'api' => [
+            'driver' => 'sanctum',
+            'provider' => 'adms',
         ],
     ],
 
@@ -60,7 +65,7 @@ return [
     */
 
     'providers' => [
-        'users' => [
+        'adms' => [
             'driver' => 'eloquent',
             'model' => App\Models\Adm::class,
         ],
