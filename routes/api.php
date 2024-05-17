@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogoController;
+use App\Http\Controllers\MidiaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -29,4 +30,9 @@ Route::prefix('auth')->group(function () {
 Route::prefix('catalogo')->group(function () {
     Route::post('',[CatalogoController::class, 'update'])->middleware('authed');;
     Route::get('',[CatalogoController::class, 'read']);
+});
+
+Route::prefix('midia')->group(function () {
+    Route::put('', [MidiaController::class, 'update'])->middleware('authed');
+    Route::get('', [MidiaController::class, 'read']);
 });
