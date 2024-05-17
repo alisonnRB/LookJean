@@ -9,10 +9,6 @@ class Catalogo extends Model
 {
     use HasFactory;
     protected $fillable = [
-        'imagem1',
-        'imagem2',
-        'imagem3',
-        'imagem4',
-        'imagem5',
+        'imagem',
     ];
 }
