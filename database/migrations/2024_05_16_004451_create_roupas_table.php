@@ -29,12 +29,12 @@ class CreateRoupasTable extends Migration
 
             $table->unsignedBigInteger('descricao_id');
             $table->unsignedBigInteger('tamanho_id');
-            $table->unsignedBigInteger('catalogo_id');
+            $table->unsignedBigInteger('categoria_id');
 
 
             $table->foreign('descricao_id')->references('id')->on('descricaos')->onDelete('cascade');
             $table->foreign('tamanho_id')->references('id')->on('tamanhos')->onDelete('cascade');
-            $table->foreign('catalogo_id')->references('id')->on('catalogos')->onDelete('cascade');
+            $table->foreign('categoria_id')->references('id')->on('categorias')->onDelete('cascade');
 
             $table->timestamps();
         });

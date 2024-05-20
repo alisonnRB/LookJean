@@ -21,7 +21,7 @@ class Roupa extends Model
         'imagem5',
         'descricao_id',
         'tamanho_id',
-        'catalogo_id',
+        'categoria_id',
     ];
 
     public function descricao()
