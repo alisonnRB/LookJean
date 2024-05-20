@@ -22,8 +22,26 @@ class RoupaController extends Controller
         $this->Descricao = new DescricaoController();
     }
 
-    public function read()
+    public function read(Request $request)
     {
+        $request->validate([
+            'word' => 'nullable|string',
+            'index' => 'nullable|integer'
+        ]);
+
+        if($request->word){
+            $resultados = Roupa::where('nome', 'LIKE', "%$request->word%")
+            ->orWhere('keywords', 'LIKE', "%$request->word%")
+            ->get(); 
+
+            return response()->json($resultados);
+        }
+
+        if($request->categoria){
+            $resultados = Roupa::where('categoria_id', $request->categoria)->get();
+            return response()->json($resultados);
+        }
+
         $roupas = Roupa::with(['tamanho', 'descricao', 'categoria'])->get();
         return response()->json($roupas);
     }
