@@ -9,6 +9,8 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\MidiaController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\RoupaController;
+use App\Http\Controllers\TamanhoController;
+use App\Http\Controllers\DescricaoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -48,4 +50,16 @@ Route::prefix('categoria')->group(function () {
 
 Route::prefix('roupas')->group(function () {
     Route::post('', [RoupaController::class, 'create'])->middleware('authed');
+    Route::post('imagem', [RoupaController::class, 'imageUpdate'])->middleware('authed');
+    Route::patch('quantidade', [RoupaController::class, 'quantidadeUpdate'])->middleware('authed');
+    Route::patch('keywords', [RoupaController::class, 'keywordsUpdate'])->middleware('authed');
+    Route::patch('categoria', [RoupaController::class, 'categoriaUpdate'])->middleware('authed');
+    Route::patch('promotional', [RoupaController::class, 'promotionUpdate'])->middleware('authed');
+
+    Route::post('tamanho', [TamanhoController::class, 'update'])->middleware('authed');
+    Route::post('descricao', [DescricaoController::class, 'update'])->middleware('authed');
+
+    Route::get('', [RoupaController::class, 'read']);
+
+    Route::delete('', [RoupaController::class, 'delete'])->middleware('authed');
 });

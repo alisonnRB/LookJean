@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('nome');
             $table->string('imagem')->nullable();
             $table->string('genero');
+            $table->boolean('status')->default(false);
             $table->timestamps();
         });
     }

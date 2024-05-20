@@ -13,6 +13,7 @@ class Categoria extends Model
         'nome',
         'imagem',
         'genero',
+        'status',
     ];
 
     public function roupas()

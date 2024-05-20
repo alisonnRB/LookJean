@@ -20,4 +20,36 @@ class DescricaoController extends Controller
 
         return $descricao->id;
     }
+
+    
+    public function update(Request $request)
+    {
+        $request->validate([
+            'index' => 'required|integer',
+            'descricao' => 'required|array',
+            'descricao.*' => 'string',
+        ]);
+
+        $Descricao = Descricao::findOrFail($request->index);
+        $newDescricao = $request->input('descricao');
+
+        $Descricao->update([
+            'desc1' => $newDescricao[0],
+            'desc2' => $newDescricao[1],
+            'desc3' => $newDescricao[2],
+            'desc4' => $newDescricao[3],
+            'desc5' => $newDescricao[3],
+        ]);
+
+        return response()->json([
+            'message' => 'Descricao de roupa atuzalizado com sucesso!',
+        ]);
+    }
+
+    public function delete($index){
+        
+        $descricao = Descricao::findOrFail($index);
+        $descricao->delete();
+
+    }
 }

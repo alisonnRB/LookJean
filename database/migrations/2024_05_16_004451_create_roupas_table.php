@@ -34,7 +34,7 @@ class CreateRoupasTable extends Migration
 
             $table->foreign('descricao_id')->references('id')->on('descricaos')->onDelete('cascade');
             $table->foreign('tamanho_id')->references('id')->on('tamanhos')->onDelete('cascade');
-            $table->foreign('categoria_id')->references('id')->on('categorias')->onDelete('cascade');
+            $table->foreign('categoria_id')->references('id')->on('categorias');
 
             $table->timestamps();
         });

@@ -24,19 +24,19 @@ class Roupa extends Model
         'categoria_id',
     ];
 
-    public function descricao()
-    {
-        return $this->belongsTo(Descricao::class, 'descricao_id');
-    }
-
     public function tamanho()
     {
-        return $this->belongsTo(Tamanho::class, 'tamanho_id');
+        return $this->belongsTo(Tamanho::class);
     }
 
-    public function catalogo()
+    public function descricao()
     {
-        return $this->belongsTo(Catalogo::class, 'catalogo_id');
+        return $this->belongsTo(Descricao::class);
+    }
+
+    public function categoria()
+    {
+        return $this->belongsTo(Categoria::class);
     }
 
 }
