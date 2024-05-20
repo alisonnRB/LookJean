@@ -1,10 +1,12 @@
 <?php
 
+use App\Models\Categoria;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\MidiaController;
+use App\Http\Controllers\CategoriaController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,4 +37,9 @@ Route::prefix('catalogo')->group(function () {
 Route::prefix('midia')->group(function () {
     Route::put('', [MidiaController::class, 'update'])->middleware('authed');
     Route::get('', [MidiaController::class, 'read']);
+});
+
+Route::prefix('categoria')->group(function () {
+    Route::get('', [CategoriaController::class, 'read'])->middleware('authed');
+    Route::post('', [CategoriaController::class, 'update'])->middleware('authed');
 });

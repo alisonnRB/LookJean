@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             AdmSeeder::class,
             CatalogoSeeder::class,
             MidiaSeeder::class,
+            CategoriaSeeder::class,
         ]);
 
     }
