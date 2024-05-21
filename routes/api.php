@@ -12,6 +12,7 @@ use App\Http\Controllers\RoupaController;
 use App\Http\Controllers\TamanhoController;
 use App\Http\Controllers\DescricaoController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\PedidoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -71,4 +72,8 @@ Route::prefix('cart')->group(function () {
     Route::get('', [CartController::class, 'read']);
     Route::post('', [CartController::class, 'add']);
     Route::delete('', [CartController::class, 'remove']);
+});
+
+Route::prefix('pedido')->group(function () {
+    Route::post('', [PedidoController::class, 'create']);
 });

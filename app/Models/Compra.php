@@ -12,6 +12,7 @@ class Compra extends Model
     protected $fillable = [
         'pedido_id',
         'roupa_id',
+        'quantidade'
     ];
 
     public function pedido()

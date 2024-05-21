@@ -40,7 +40,7 @@ class RoupaController extends Controller
             $roupas->where('categoria_id', $request->categoria);
         }
 
-        $roupas = $roupas->get();
+        $roupas = $roupas->where('quantidade', '>', 0)->get();
 
         return response()->json($roupas);
     }
@@ -51,7 +51,8 @@ class RoupaController extends Controller
             'index' => 'required|integer'
         ]);
 
-        $roupas = Roupa::where('id', $request->index)->with(['tamanho', 'descricao', 'categoria'])->get();
+        $roupas = Roupa::where('id', $request->index)->with(['tamanho', 'descricao', 'categoria']);
+        $roupas = $roupas->where('quantidade', '>', 0)->get();
         return response()->json($roupas);
     }
 

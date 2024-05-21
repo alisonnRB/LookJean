@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('pedido_id');
             $table->unsignedBigInteger('roupa_id');
+            $table->integer('quantidade');
 
             $table->foreign('pedido_id')->references('id')->on('pedidos');
             $table->foreign('roupa_id')->references('id')->on('roupas');
