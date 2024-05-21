@@ -11,6 +11,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\RoupaController;
 use App\Http\Controllers\TamanhoController;
 use App\Http\Controllers\DescricaoController;
+use App\Http\Controllers\CartController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,8 +35,9 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::prefix('catalogo')->group(function () {
-    Route::post('',[CatalogoController::class, 'update'])->middleware('authed');;
-    Route::get('',[CatalogoController::class, 'read']);
+    Route::post('', [CatalogoController::class, 'update'])->middleware('authed');
+    ;
+    Route::get('', [CatalogoController::class, 'read']);
 });
 
 Route::prefix('midia')->group(function () {
@@ -63,4 +65,10 @@ Route::prefix('roupas')->group(function () {
     Route::get('uniq', [RoupaController::class, 'readUniq']);
 
     Route::delete('', [RoupaController::class, 'delete'])->middleware('authed');
+});
+
+Route::prefix('cart')->group(function () {
+    Route::get('', [CartController::class, 'read']);
+    Route::post('', [CartController::class, 'add']);
+    Route::delete('', [CartController::class, 'remove']);
 });
