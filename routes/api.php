@@ -60,6 +60,7 @@ Route::prefix('roupas')->group(function () {
     Route::post('descricao', [DescricaoController::class, 'update'])->middleware('authed');
 
     Route::get('', [RoupaController::class, 'read']);
+    Route::get('uniq', [RoupaController::class, 'readUniq']);
 
     Route::delete('', [RoupaController::class, 'delete'])->middleware('authed');
 });

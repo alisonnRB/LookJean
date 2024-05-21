@@ -26,23 +26,32 @@ class RoupaController extends Controller
     {
         $request->validate([
             'word' => 'nullable|string',
-            'index' => 'nullable|integer'
+            'categoria' => 'nullable|integer'
         ]);
 
-        if($request->word){
-            $resultados = Roupa::where('nome', 'LIKE', "%$request->word%")
-            ->orWhere('keywords', 'LIKE', "%$request->word%")
-            ->get(); 
+        $roupas = Roupa::with(['tamanho', 'descricao', 'categoria']);
 
-            return response()->json($resultados);
+        if($request->word){
+            $roupas ->where('nome', 'LIKE', "%$request->word%")
+            ->orWhere('keywords', 'LIKE', "%$request->word%");
         }
 
         if($request->categoria){
-            $resultados = Roupa::where('categoria_id', $request->categoria)->get();
-            return response()->json($resultados);
+            $roupas->where('categoria_id', $request->categoria);
         }
 
-        $roupas = Roupa::with(['tamanho', 'descricao', 'categoria'])->get();
+        $roupas = $roupas->get();
+
+        return response()->json($roupas);
+    }
+
+    public function readUniq(Request $request)
+    {
+        $request->validate([
+            'index' => 'required|integer'
+        ]);
+
+        $roupas = Roupa::where('id', $request->index)->with(['tamanho', 'descricao', 'categoria'])->get();
         return response()->json($roupas);
     }
 
