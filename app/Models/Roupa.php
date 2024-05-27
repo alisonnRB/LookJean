@@ -39,4 +39,9 @@ class Roupa extends Model
         return $this->belongsTo(Categoria::class);
     }
 
+    public function compras()
+    {
+        return $this->hasMany(Compra::class, 'roupa_id');
+    }
+
 }

@@ -17,11 +17,11 @@ class Compra extends Model
 
     public function pedido()
     {
-        return $this->belongsTo(Pedido::class);
+        return $this->belongsTo(Pedido::class, 'pedido_id');
     }
 
     public function roupa()
     {
-        return $this->belongsTo(Roupa::class);
+        return $this->belongsTo(Roupa::class, 'roupa_id');
     }
 }

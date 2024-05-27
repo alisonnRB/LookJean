@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Compra;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+
 use Illuminate\Support\Facades\DB;
 use App\Models\Pedido;
 
@@ -58,6 +61,7 @@ class PedidoController extends Controller
 
             return response()->json([
                 'message' => 'Pedido Feito',
+                'id' => $pedido->id,
             ]);
 
 
@@ -69,5 +73,94 @@ class PedidoController extends Controller
         }
 
     }
+
+    public function pay(Request $request)
+    {
+        $request->validate([
+            "pedido_id" => "required|integer",
+        ]);
+
+        $pedidoId = $request->input('pedido_id');
+        $pedido = Compra::where('pedido_id', $pedidoId)
+            ->with([
+                'roupa',
+                'roupa.descricao',
+                'roupa.tamanho',
+                'pedido.cliente',
+            ])
+            ->get();
+
+        $cliente = $pedido[0]["pedido"]["cliente"];
+        $items = [];
+        foreach ($pedido as $item) {
+            $unit = [
+                "title" => $item->roupa->nome,
+                "description" => $item->roupa->descricao->desc1 . ", " . $item->roupa->descricao->desc2 . ", " .
+                    $item->roupa->descricao->desc3 . ", " . $item->roupa->descricao->desc4 . ", " . $item->roupa->descricao->desc5 . ".",
+                "picture_url" => env("APP_URL") . "/" . $item->roupa->imagem1,
+                "category_id" => "roupas",
+                "quantity" => $item->quantidade,
+                "currency_id" => "BRL",
+                "unit_price" => ($item->roupa->preco * $item->quantidade) - ((($item->roupa->desconto / 100) * $item->roupa->preco) * $item->quantidade)
+            ];
+            array_push($items, $unit);
+        }
+
+        $items[] = [
+            "title" => "Frete",
+            "description" => "Custo do frete",
+            "category_id" => "frete",
+            "quantity" => 1,
+            "currency_id" => "BRL",
+            "unit_price" => floatval($pedido[0]["pedido"]["frete"])
+        ];
+
+        $body = [
+            "back_urls" => [
+                "success" => "https://google.com/success",
+                "pending" => "https://google.com/pending",
+                "failure" => "https://google.com/failure"
+            ],
+            "external_reference" => "Teste",
+            "notification_url" => "https://google.com",
+            "auto_return" => "approved",
+            "items" => $items,
+            "payer" => [
+                "phone" => [
+                    "area_code" => "",
+                    "number" => $cliente->telefone
+                ],
+                "address" => [
+                    "zip_code" => $cliente->cep,
+                    "street_name" => $cliente->endereco,
+                    "street_number" => $cliente->numero
+                ],
+                "email" => $cliente->email,
+                "identification" => [
+                    "number" => $cliente->cpf,
+                    "type" => "cpf"
+                ],
+                "name" => $cliente->nome,
+                "surname" => $cliente->sobrenome,
+            ],
+        ];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer' . " " . env('MERCADOPAGO_TOKEN'),
+            'Accept' => 'application/json',
+        ])->post(env('MERCADOPAGO_URL'), $body);
+
+        if ($response->successful()) {
+            return response()->json([
+                "pedido" => $response->json()
+            ]);
+        } else {
+            return response()->json([
+                "message" => "Erro na comunicação com o MercadoPago",
+                "error" => $response->body()
+            ], $response->status());
+        }
+    }
+
 
 }
