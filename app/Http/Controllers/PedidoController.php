@@ -121,8 +121,8 @@ class PedidoController extends Controller
                 "pending" => "https://google.com/pending",
                 "failure" => "https://google.com/failure"
             ],
-            "external_reference" => "Teste",
-            "notification_url" => "https://google.com",
+            "external_reference" => $pedido->id,
+            "notification_url" => env('APP_URL') . "/api/pedido/" . env('ROUTE_PATH'),
             "auto_return" => "approved",
             "items" => $items,
             "payer" => [
@@ -162,5 +162,22 @@ class PedidoController extends Controller
         }
     }
 
+    public function state(Request $request)
+    {
+        $data = $request->all();
+
+        if (isset($data['type']) && $data['type'] == 'payment') {
+
+            $externalReference = $data['data']['external_reference'];
+
+            $pedido = Pedido::find($externalReference);
+
+            if ($pedido) {
+                $pedido->status = 'pago';
+                $pedido->save();
+
+            }
+        }
+    }
 
 }

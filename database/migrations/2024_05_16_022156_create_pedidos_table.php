@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('pedidos', function (Blueprint $table) {
             $table->id();
             $table->decimal('frete');
-            $table->boolean('status')->default(false);
+            $table->string('status')->default('analise');
             $table->unsignedBigInteger('cliente_id');
 
             $table->foreign('cliente_id')->references('id')->on('clientes');

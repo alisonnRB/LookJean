@@ -77,4 +77,6 @@ Route::prefix('cart')->group(function () {
 Route::prefix('pedido')->group(function () {
     Route::post('', [PedidoController::class, 'create']);
     Route::post('payment', [PedidoController::class, 'pay']);
+
+    Route::post(env('ROUTE_PATH'), [PedidoController::class, 'state']);
 });
