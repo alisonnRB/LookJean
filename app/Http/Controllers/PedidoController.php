@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 use Illuminate\Support\Facades\DB;
 use App\Models\Pedido;
+use App\Models\Envio;
 
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CompraController;
@@ -23,6 +24,20 @@ class PedidoController extends Controller
     {
         $this->Cliente = new ClienteController;
         $this->Compra = new CompraController;
+    }
+
+    public function read(){
+        $pedido = Compra::with([
+            'roupa',
+            'roupa.descricao',
+            'roupa.tamanho',
+            'pedido.cliente',
+        ])
+        ->get();
+
+        return response()->json([
+            "pedidos" => $pedido,
+        ]);
     }
     //
     public function create(Request $request)
@@ -121,7 +136,7 @@ class PedidoController extends Controller
                 "pending" => "https://google.com/pending",
                 "failure" => "https://google.com/failure"
             ],
-            "external_reference" => $pedido->id,
+            "external_reference" => $pedidoId,
             "notification_url" => env('APP_URL') . "/api/pedido/" . env('ROUTE_PATH'),
             "auto_return" => "approved",
             "items" => $items,
@@ -144,6 +159,7 @@ class PedidoController extends Controller
                 "surname" => $cliente->sobrenome,
             ],
         ];
+        $this->send($pedidoId);
 
         $response = Http::withHeaders([
             'Authorization' => 'Bearer' . " " . env('MERCADOPAGO_TOKEN'),
@@ -176,8 +192,24 @@ class PedidoController extends Controller
                 $pedido->status = 'pago';
                 $pedido->save();
 
+                $this->send($externalReference);
             }
         }
+    }
+    private function send($id){
+        Envio::create([
+            "pedido_id" => $id
+        ]);
+    }
+
+    public function delete($id){
+        $pedido = Pedido::findOrFail($id);
+
+        $this->Compra->delete($id);
+    
+        $pedido->delete();
+
+        $this->Cliente->delete($pedido->cliente_id);
     }
 
 }

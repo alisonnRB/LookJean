@@ -13,6 +13,7 @@ use App\Http\Controllers\TamanhoController;
 use App\Http\Controllers\DescricaoController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\EnvioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -75,8 +76,16 @@ Route::prefix('cart')->group(function () {
 });
 
 Route::prefix('pedido')->group(function () {
-    Route::post('', [PedidoController::class, 'create']);
+    Route::post('', [PedidoController::class, 'create'])->middleware('authed');
     Route::post('payment', [PedidoController::class, 'pay']);
-
     Route::post(env('ROUTE_PATH'), [PedidoController::class, 'state']);
+
+    Route::get('',[PedidoController::class, 'read'])->middleware('authed');
+});
+
+Route::prefix('envio')->group(function () {
+    Route::put('', [EnvioController::class, 'send'])->middleware('authed');
+    Route::delete('', [EnvioController::class, 'receive']);
+    Route::get('', [EnvioController::class, 'read'])->middleware('authed');
+    Route::get('cpf', [EnvioController::class, 'readCpf']);
 });

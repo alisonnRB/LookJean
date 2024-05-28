@@ -19,6 +19,10 @@ class Pedido extends Model
     {
         return $this->belongsTo(Cliente::class, 'cliente_id');
     }
+    public function envio()
+    {
+        return $this->hasMany(Envio::class, 'pedido_id');
+    }
     
 
 }

@@ -33,4 +33,8 @@ class CompraController extends Controller
             ]);
         }
     }
+
+    public function delete($id){
+        Compra::where('pedido_id',$id)->delete();
+    }
 }

@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('envios', function (Blueprint $table) {
             $table->id();
             $table->string('codigo')->nullable();
-            $table->boolean('status')->default(false);
+            $table->string('status')->default('analise');
             $table->unsignedBigInteger('pedido_id');
 
             $table->foreign('pedido_id')->references('id')->on('pedidos');

@@ -24,4 +24,8 @@ class ClienteController extends Controller
 
         return $cliente->id;
     }
+
+    public function delete($id){
+        Cliente::where('id', $id)->delete();
+    }
 }
