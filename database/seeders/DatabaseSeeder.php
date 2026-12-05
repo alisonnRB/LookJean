@@ -2,33 +2,38 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-
-use App\Models\Midia;
+use App\Models\Adm;
+use App\Models\Roupa;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     *
-     * @return void
-     */
-    public function run()
+    /** Pode rodar a cada inicialização: só cria o que ainda não existe. */
+    public function run(): void
     {
-        // \App\Models\User::factory(10)->create();
+        $this->criarAdm();
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        if (Roupa::count() === 0) {
+            $this->call(CatalogoSeeder::class);
+        }
+    }
 
-        $this->call([
-            AdmSeeder::class,
-            CatalogoSeeder::class,
-            MidiaSeeder::class,
-            CategoriaSeeder::class,
-        ]);
+    private function criarAdm(): void
+    {
+        $usuario = config('loja.admin.usuario');
+        $senha = config('loja.admin.senha');
 
+        if (Adm::exists()) {
+            return;
+        }
+
+        // Não existe senha padrão: sem ADMIN_PASSWORD forte o painel fica sem usuário.
+        if (! $usuario || strlen((string) $senha) < 12) {
+            $this->command?->warn('Administrador não criado: defina ADMIN_USER e ADMIN_PASSWORD (12+ caracteres).');
+
+            return;
+        }
+
+        Adm::create(['usuario' => $usuario, 'password' => $senha]);
     }
 }

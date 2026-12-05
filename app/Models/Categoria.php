@@ -2,22 +2,31 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Support\Imagem;
+use Illuminate\Database\Eloquent\Attributes\Appends;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[Fillable(['nome', 'slug', 'genero', 'imagem', 'destaque'])]
+#[Appends(['imagem_url'])]
 class Categoria extends Model
 {
-    use HasFactory;
+    public const GENEROS = ['feminino', 'masculino'];
 
-    protected $fillable = [
-        'nome',
-        'imagem',
-        'genero',
-        'status',
-    ];
-
-    public function roupas()
+    protected function casts(): array
     {
-        return $this->hasMany(Roupa::class, 'categoria_id');
+        return ['destaque' => 'boolean'];
+    }
+
+    public function roupas(): HasMany
+    {
+        return $this->hasMany(Roupa::class);
+    }
+
+    protected function imagemUrl(): Attribute
+    {
+        return Attribute::get(fn () => Imagem::url($this->imagem));
     }
 }

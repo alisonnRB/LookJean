@@ -2,27 +2,22 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+#[Fillable([
+    'codigo', 'nome', 'sobrenome', 'email', 'telefone', 'cep', 'endereco', 'numero', 'complemento', 'bairro', 'cidade',
+    'subtotal', 'frete', 'total', 'forma_pagamento', 'status', 'codigo_rastreio',
+])]
 class Pedido extends Model
 {
-    use HasFactory;
+    public const STATUS = ['pago', 'enviado', 'entregue', 'cancelado'];
 
-    protected $fillable = [
-        'cliente_id',
-        'frete',
-        'status'
-    ];
+    public const FORMAS_PAGAMENTO = ['pix', 'boleto', 'cartao'];
 
-    public function cliente()
+    public function itens(): HasMany
     {
-        return $this->belongsTo(Cliente::class, 'cliente_id');
+        return $this->hasMany(PedidoItem::class);
     }
-    public function envio()
-    {
-        return $this->hasMany(Envio::class, 'pedido_id');
-    }
-    
-
 }

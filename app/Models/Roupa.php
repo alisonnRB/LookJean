@@ -1,47 +1,44 @@
 <?php
+
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Support\Imagem;
+use Illuminate\Database\Eloquent\Attributes\Appends;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[Fillable(['categoria_id', 'nome', 'slug', 'preco', 'desconto', 'tamanhos', 'descricao', 'palavras_chave', 'quantidade', 'imagens'])]
+#[Appends(['preco_final', 'imagens_urls'])]
 class Roupa extends Model
 {
-    use HasFactory;
+    public const TAMANHOS = ['GG', 'XG', 'XGG', 'XLG'];
 
-    protected $fillable = [
-        'nome',
-        'preco',
-        'desconto',
-        'keywords',
-        'quantidade',
-        'imagem1',
-        'imagem2',
-        'imagem3',
-        'imagem4',
-        'imagem5',
-        'descricao_id',
-        'tamanho_id',
-        'categoria_id',
-    ];
-
-    public function tamanho()
+    protected function casts(): array
     {
-        return $this->belongsTo(Tamanho::class);
+        return [
+            'preco' => 'integer',
+            'desconto' => 'integer',
+            'quantidade' => 'integer',
+            'tamanhos' => 'array',
+            'descricao' => 'array',
+            'imagens' => 'array',
+        ];
     }
 
-    public function descricao()
-    {
-        return $this->belongsTo(Descricao::class);
-    }
-
-    public function categoria()
+    public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class);
     }
 
-    public function compras()
+    protected function precoFinal(): Attribute
     {
-        return $this->hasMany(Compra::class, 'roupa_id');
+        return Attribute::get(fn () => (int) round($this->preco * (100 - $this->desconto) / 100));
     }
 
+    protected function imagensUrls(): Attribute
+    {
+        return Attribute::get(fn () => array_map(Imagem::url(...), $this->imagens ?? []));
+    }
 }

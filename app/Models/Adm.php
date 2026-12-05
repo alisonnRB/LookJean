@@ -2,17 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Laravel\Sanctum\HasApiTokens;
 
+#[Fillable(['usuario', 'password'])]
+#[Hidden(['password', 'remember_token'])]
 class Adm extends Authenticatable
 {
-    use HasFactory, HasApiTokens;
-
-    protected $fillable = [
-        'name',
-        'cpf',
-        'senha',
-    ];
+    protected function casts(): array
+    {
+        return ['password' => 'hashed'];
+    }
 }

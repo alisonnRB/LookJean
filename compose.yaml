@@ -1,0 +1,77 @@
+name: lookjean
+
+services:
+  app:
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    environment:
+      APP_NAME: LookJeans
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_KEY: ${APP_KEY:?rode ./docker/setup.sh}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      APP_LOCALE: pt_BR
+      APP_FALLBACK_LOCALE: pt_BR
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: warning
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_DATABASE: lookjean
+      DB_USERNAME: lookjean
+      DB_PASSWORD: ${DB_PASSWORD:?rode ./docker/setup.sh}
+      SESSION_DRIVER: database
+      SESSION_ENCRYPT: "true"
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
+      CACHE_STORE: database
+      QUEUE_CONNECTION: sync
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/var/www/html/storage/app/public
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9000"]
+      interval: 5s
+      retries: 30
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    ports:
+      # Só na máquina local. Para expor, coloque um proxy com HTTPS na frente.
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - uploads:/var/www/html/public/storage:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  db:
+    image: mariadb:12.3
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: lookjean
+      MARIADB_USER: lookjean
+      MARIADB_PASSWORD: ${DB_PASSWORD:?rode ./docker/setup.sh}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?rode ./docker/setup.sh}
+    volumes:
+      - dbdata:/var/lib/mysql
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  dbdata:
+  uploads:

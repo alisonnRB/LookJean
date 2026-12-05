@@ -2,17 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-class Midia extends Model
-{
-    use HasFactory;
-
-    protected $fillable = [
-        'telefone',
-        'facebook',
-        'instagran',
-        'email'
-    ];
-}
+#[Fillable(['telefone', 'whatsapp', 'instagram', 'facebook', 'email'])]
+class Midia extends Model {}
