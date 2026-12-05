@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [CompartilharDados::class]);
+        // Atrás de proxy (nginx local ou balanceador da hospedagem): IP e HTTPS reais do
+        // visitante vêm em X-Forwarded-*. Sem isso, links e assets sairiam em http://.
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
         $middleware->redirectUsersTo(fn () => route('admin.roupas.index'));
     })

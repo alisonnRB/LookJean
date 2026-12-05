@@ -53,3 +53,17 @@ FROM nginxinc/nginx-unprivileged:stable-alpine AS web
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /var/www/html/public /var/www/html/public
+
+# ---- Container único (ex.: Render) ----
+# nginx + php-fpm na mesma imagem, escutando na porta da variável PORT.
+# O compose continua usando os estágios "app" e "web".
+FROM app AS render
+USER root
+RUN apk add --no-cache nginx && mkdir -p /run/nginx
+COPY docker/security-headers.conf /etc/nginx/security-headers.conf
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+RUN sed -i -e 's/listen 8080;/listen __PORT__;/' -e 's/fastcgi_pass app:9000;/fastcgi_pass 127.0.0.1:9000;/' \
+        /etc/nginx/http.d/default.conf
+COPY --chmod=755 docker/render-start.sh /usr/local/bin/render-start
+ENTRYPOINT ["render-start"]
+CMD []
