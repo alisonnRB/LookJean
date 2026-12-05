@@ -62,8 +62,9 @@ USER root
 RUN apk add --no-cache nginx && mkdir -p /run/nginx
 COPY docker/security-headers.conf /etc/nginx/security-headers.conf
 COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+# server_tokens já vem no nginx.conf principal do Alpine (repetido, o nginx não sobe)
 RUN sed -i -e 's/listen 8080;/listen __PORT__;/' -e 's/fastcgi_pass app:9000;/fastcgi_pass 127.0.0.1:9000;/' \
-        /etc/nginx/http.d/default.conf
+        -e '/^server_tokens/d' /etc/nginx/http.d/default.conf
 COPY --chmod=755 docker/render-start.sh /usr/local/bin/render-start
 ENTRYPOINT ["render-start"]
 CMD []
